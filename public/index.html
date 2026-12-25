@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SolidCraft Web — MCP-enabled Parametric 3D CAD</title>
+    <meta name="description" content="SolidCraft Web: a browser parametric 3D CAD with a built-in MCP server. Model with your hands or let an AI agent model with you." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 9v14L16 30 3 23V9z' fill='%234f8ef7'/%3E%3Cpath d='M16 2 29 9l-13 7L3 9z' fill='%2393b9ff'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="topbar">
+        <div class="brand">
+          <span class="logo">◆</span>
+          <span class="brand-name">SolidCraft</span>
+          <span class="brand-tag">WEB</span>
+        </div>
+        <label class="sr-only" for="design-select">Design</label>
+        <select id="design-select" title="設計を切替"></select>
+        <button id="btn-new-design" class="btn ghost" title="新しい設計を作成">＋ New</button>
+        <div class="spacer"></div>
+        <button id="btn-undo" class="btn ghost" title="最後の変更を元に戻す">↶ Undo</button>
+        <a id="btn-export" class="btn ghost" href="#" download title="STL をダウンロード">⭳ STL</a>
+        <button id="btn-mcp" class="btn primary" title="AI エージェントを MCP で接続">⚡ Connect AI (MCP)</button>
+      </header>
+
+      <main id="workspace">
+        <aside id="left-panel" aria-label="Tools and parameters">
+          <section id="toolbox" class="panel-section">
+            <h2>Create <span class="hint">click to add</span></h2>
+            <div class="tool-grid">
+              <button data-add="box" title="Box (40 × 30 × 20)">▭ Box</button>
+              <button data-add="cylinder" title="Cylinder (r10 × h25)">◯ Cylinder</button>
+              <button data-add="cone" title="Cone (r12 × h25)">△ Cone</button>
+              <button data-add="sphere" title="Sphere (r15)">● Sphere</button>
+              <button data-add="torus" title="Torus (r18, tube 5)">◎ Torus</button>
+              <button data-add="prism" title="Hexagonal prism (r15 × h15)">⬡ Prism</button>
+              <button data-add="polygon" title="Extruded rectangle 40 × 30 × 10">▰ Polygon</button>
+            </div>
+          </section>
+
+          <section id="params-panel" class="panel-section">
+            <h2>Parameters</h2>
+            <div id="params-list" class="list"></div>
+            <form id="param-add" class="inline-form" autocomplete="off">
+              <input id="param-name" placeholder="name" spellcheck="false" aria-label="Parameter name" />
+              <input id="param-value" placeholder="value / expr" spellcheck="false" aria-label="Parameter value" />
+              <button type="submit" title="パラメータを追加">＋</button>
+            </form>
+          </section>
+
+          <section id="bodies-panel" class="panel-section grow">
+            <h2>Bodies</h2>
+            <div id="bodies-list" class="list"></div>
+          </section>
+        </aside>
+
+        <div id="viewport-wrap">
+          <div id="viewport" aria-label="3D viewport"></div>
+          <div id="view-buttons" role="group" aria-label="View">
+            <button data-view="iso" title="Isometric">ISO</button>
+            <button data-view="top" title="Top (+Z)">TOP</button>
+            <button data-view="front" title="Front">FRONT</button>
+            <button data-view="right" title="Right">RIGHT</button>
+            <button data-view="fit" title="Fit model">FIT</button>
+          </div>
+          <div id="status" aria-live="polite">Loading…</div>
+        </div>
+
+        <aside id="right-panel" aria-label="Timeline">
+          <h2>Timeline <span id="rev-badge" class="badge">rev –</span></h2>
+          <div id="timeline" class="list"></div>
+          <p class="panel-note">Features run top → bottom. Values may be expressions that reference parameters (e.g. <code>width / 2</code>).</p>
+        </aside>
+      </main>
+    </div>
+
+    <div id="modal-root" class="hidden" role="dialog" aria-modal="true"></div>
+    <div id="toasts" aria-live="assertive"></div>
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>

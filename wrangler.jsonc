@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "solidcraft-web",
+  "compatibility_date": "2026-05-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": "./dist",
+  // D1 database binding (local --local dev uses a local SQLite with this placeholder id;
+  // replace database_id only for a BYOK production deploy)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "solidcraft-web-production",
+      "database_id": "local-dev-placeholder"
+    }
+  ]
+}

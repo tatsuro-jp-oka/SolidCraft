@@ -1,0 +1,36 @@
+{
+  "name": "solidcraft-web",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "SolidCraft Web — an MCP-enabled parametric 3D CAD for the browser (Hono + Cloudflare Workers + three.js CSG)",
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "build:server": "vite build",
+    "build": "npm run build:client && npm run build:server",
+    "dev": "wrangler pages dev dist --ip 0.0.0.0 --port 3000",
+    "preview": "npm run build && npm run dev",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name solidcraft-web --branch main",
+    "db:migrate:local": "wrangler d1 migrations apply solidcraft-web-production --local",
+    "db:migrate:prod": "wrangler d1 migrations apply solidcraft-web-production --remote",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node scripts/e2e-mcp.mjs"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "^4.2.0",
+    "hono": "^4.13.28",
+    "three": "^0.188.0",
+    "three-bvh-csg": "^0.0.19",
+    "three-mesh-bvh": "^0.10.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@hono/vite-build": "^1.13.0",
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "@types/three": "^0.188.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "wrangler": "^4.177.0",
+    "esbuild": "^0.25.0"
+  }
+}
