@@ -29,6 +29,10 @@ window.fetch = globalThis.fetch = async (url, init = {}) => {
     if (!configured) return json(400, { error: 'ChatGPT の API キーが設定されていません。', code: 'no_key' })
     return json(200, chatReply)
   }
+  if (u === '/api/ai/key' && method === 'POST') {
+    configured = true
+    return json(200, { ok: true, saved: true, test: { ok: true, model: 'gpt-4o' }, status: { configured: true, model: 'gpt-4o' } })
+  }
   return json(404, { error: 'not stubbed ' + u })
 }
 
@@ -42,8 +46,8 @@ const ok = (c, l) => { if (c) { passed++; console.log('ok - ' + l) } else { fail
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const $ = (s) => document.querySelector(s)
 
-let designChanged = 0, openedGuide = 0
-chat.initChat({ onDesignChanged: () => { designChanged++ }, openKeyGuide: () => { openedGuide++ } })
+let designChanged = 0
+chat.initChat({ onDesignChanged: () => { designChanged++ } })
 await sleep(20)
 
 ok(!!$('#chat-panel .chat-head'), 'index.html empty aside is now filled with the chat panel')
@@ -54,17 +58,21 @@ $('#btn-chat').click()
 ok(!$('#chat-panel').classList.contains('hidden'), '#btn-chat opens the chat panel')
 ok($('#chat-msgs').textContent.includes('AI に話しかけてモデリング'), 'empty state is rendered')
 
-// no key → chat API 400 no_key → guide opens
+// no key → chat API 400 no_key → inline key setup opens
 $('#chat-input').value = '60x40x5 のプレートを作って'
 $('#chat-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))
 await sleep(30)
 ok(calls.some((c) => c.url === '/api/ai/chat' && c.method === 'POST'), 'submit posts to /api/ai/chat')
 ok(calls.some((c) => c.url === '/api/ai/chat' && c.body?.messages?.[0]?.content === '60x40x5 のプレートを作って'), 'message content is sent')
-ok(openedGuide >= 1, 'no_key → opens the ChatGPT key guide')
+ok($('#chat-keysetup').classList.contains('open'), 'no_key → opens the inline key setup form')
+$('#chat-key-input').value = 'sk-test-1234567890'
+$('#chat-key-save').click()
+await sleep(30)
+ok(calls.some((c) => c.url === '/api/ai/key' && c.method === 'POST' && c.body?.api_key === 'sk-test-1234567890'), 'key form posts to /api/ai/key')
+ok(configured, 'key saved → chat is configured')
 ok($('#chat-msgs').textContent.includes('API キーが設定されていません'), 'no_key error is shown in the transcript')
 
 // now with key → reply + tool chips + design reload
-configured = true
 $('#chat-input').value = 'プレートを作って'
 $('#chat-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))
 await sleep(60)

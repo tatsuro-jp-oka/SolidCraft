@@ -221,7 +221,7 @@ export function registerChatApi(app: Hono<AppEnv>): void {
     const cfg = await resolveAiConfig(c.env)
     if (!cfg.key) {
       return c.json(
-        { error: 'ChatGPT の API キーが設定されていません。🔑 ChatGPT キー から設定してください。', code: 'no_key' },
+        { error: 'ChatGPT の API キーが設定されていません。チャット画面の「キーを設定」から入力してください。', code: 'no_key' },
         400,
       )
     }
