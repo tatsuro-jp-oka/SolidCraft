@@ -14,7 +14,8 @@
     "db:migrate:local": "wrangler d1 migrations apply solidcraft-web-production --local",
     "db:migrate:prod": "wrangler d1 migrations apply solidcraft-web-production --remote",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "node scripts/e2e-mcp.mjs"
+    "test:e2e": "node scripts/e2e-mcp.mjs",
+    "test:ui": "node scripts/ui-guide-test.mjs"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.2.0",
@@ -28,9 +29,10 @@
     "@hono/vite-build": "^1.13.0",
     "@modelcontextprotocol/sdk": "^1.20.0",
     "@types/three": "^0.188.0",
+    "esbuild": "^0.25.0",
+    "jsdom": "^31.3.0",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
-    "wrangler": "^4.177.0",
-    "esbuild": "^0.25.0"
+    "wrangler": "^4.177.0"
   }
 }

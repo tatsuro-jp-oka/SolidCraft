@@ -8,8 +8,8 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { evaluateDocument, disposeResult, type EvalResult } from '../engine/geometry'
 import type { DesignDoc } from '../engine/types'
-
-const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T
+import { $, esc, toast, showModal, closeModal } from './ui'
+import { initGuide, maybeShowGuideCallout, openAiKeyModal, startTour } from './guide'
 
 interface ClientDesign {
   id: string
@@ -145,18 +145,6 @@ function animate() {
 animate()
 
 /* ---------------- helpers ---------------- */
-function toast(msg: string, isErr = false) {
-  const el = document.createElement('div')
-  el.className = 'toast' + (isErr ? ' err' : '')
-  el.textContent = msg
-  $('#toasts').appendChild(el)
-  setTimeout(() => el.remove(), isErr ? 5000 : 2600)
-}
-
-function esc(s: unknown): string {
-  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
-}
-
 async function api(path: string, init?: RequestInit) {
   const res = await fetch('/api' + path, { headers: { 'Content-Type': 'application/json' }, ...init })
   const body = await res.json().catch(() => ({}))
@@ -398,24 +386,6 @@ function renderStatus() {
 }
 
 /* ---------------- feature editor modal ---------------- */
-function closeModal() {
-  $('#modal-root').classList.add('hidden')
-  $('#modal-root').innerHTML = ''
-}
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeModal()
-})
-
-function showModal(html: string) {
-  const root = $('#modal-root')
-  root.innerHTML = `<div class="modal">${html}</div>`
-  root.classList.remove('hidden')
-  root.querySelectorAll('[data-close]').forEach((n) => n.addEventListener('click', closeModal))
-  root.addEventListener('click', (e) => {
-    if (e.target === root) closeModal()
-  })
-}
-
 function openFeatureEditor(id: string) {
   const f = doc.features.find((x) => x.id === id)
   if (!f) return
@@ -466,19 +436,6 @@ function showMcpModal() {
       <div class="mcp-status" id="mcp-status"><span class="dot"></span><span class="txt">Checking endpoint…</span></div>
       <p style="margin-top:12px">AI からの編集はこの画面に 2 秒以内で反映されます（右下の <code>Connected</code> がライブ状態です）。<br/>Prompt example: <em>"Use solidcraft-web: inspect the design, then make a 80×50×6 plate named Plate with a 11 mm boss at the centre and four Ø9 mm corner holes, parameterised by width/depth/inset."</em></p>
     </div>`)
-  $('#modal-root')
-    .querySelectorAll<HTMLButtonElement>('.copy')
-    .forEach((b) =>
-      b.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(b.getAttribute('data-copy') || '')
-          b.textContent = 'Copied'
-          setTimeout(() => (b.textContent = 'Copy'), 1500)
-        } catch {
-          toast('Copy failed — select and copy manually', true)
-        }
-      }),
-    )
   // live check: MCP initialize
   fetch('/mcp', {
     method: 'POST',
@@ -538,6 +495,12 @@ $('#btn-undo').addEventListener('click', async () => {
 })
 
 $('#btn-mcp').addEventListener('click', showMcpModal)
+$('#btn-ai').addEventListener('click', openAiKeyModal)
+
+// ChatGPT (OpenAI) API key onboarding: status badge + one-time callout + spotlight tour
+initGuide({ showMcpModal })
+setTimeout(maybeShowGuideCallout, 1800)
+
 $('#btn-new-design').addEventListener('click', async () => {
   const name = prompt('Design name', 'Part ' + ((doc.features.length ? 1 : 0) + Math.floor(Math.random() * 90 + 10)))
   if (!name) return

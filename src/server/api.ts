@@ -4,6 +4,7 @@
 import type { Hono } from 'hono'
 import { CommandError, runCommand } from '../engine/commands'
 import { evaluateDocument, disposeResult } from '../engine/geometry'
+import { registerAiApi } from './ai'
 import {
   ConflictError,
   createDesign,
@@ -35,6 +36,9 @@ async function readJson<T = Record<string, any>>(req: Request): Promise<T> {
 
 export function registerApi(app: Hono<AppEnv>): void {
   app.get('/health', (c) => c.json({ ok: true, service: 'solidcraft-web', time: new Date().toISOString() }))
+
+  // ChatGPT (OpenAI) API key settings + connection test → /api/ai/*
+  registerAiApi(app)
 
   app.get('/designs', async (c) => {
     const designs = await listDesigns(c.env.DB)

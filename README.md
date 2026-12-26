@@ -14,6 +14,7 @@ SolidCraft（オープンソースのパラメトリック 3D CAD）のブラウ
   - **MCP サーバー `/mcp`（Streamable HTTP・ステートレス）** 12 ツール + resources
   - REST API（ブラウザ UI 用）、undo（revision 履歴）、STL エクスポート
   - 2 秒ポーリングで AI からの編集がブラウザに自動反映
+  - **🔑 ChatGPT (OpenAI) API キー入力ガイド（テックタッチ）**: トップバーの「🔑 ChatGPT キー」から、キー取得 → 入力 → 接続テスト → 保存までを 6 ステップのスポットライトツアーで案内。初回訪問時はコールアウトを自動表示。キーはサーバー側（D1 または Worker secret `OPENAI_API_KEY`）にのみ保存し、画面にはマスク表示のみ
 
 ## URLs
 
@@ -37,7 +38,13 @@ SolidCraft（オープンソースのパラメトリック 3D CAD）のブラウ
 | POST | `/api/designs/:id/undo` `{steps?}` | リビジョンを戻す |
 | GET | `/api/designs/:id/summary` | 計測サマリー |
 | GET | `/api/designs/:id/export.stl` (`?body=`) | ASCII STL ダウンロード |
+| GET | `/api/ai/status` | ChatGPT 連携の状態（設定済み / キーはマスク表示のみ / ベース URL / 直近の接続テスト） |
+| POST | `/api/ai/test` `{api_key?, base_url?, model?}` | 接続テスト（サーバーから OpenAI 互換 API へ疎通確認。キー省略時は保存済み設定） |
+| POST | `/api/ai/key` `{api_key, base_url?, model?, force?}` | 接続テスト成功後にキーを D1 へ保存（失敗時は保存しない。`force:true` で強制保存） |
+| DELETE | `/api/ai/key` | アプリ（D1）に保存したキー・設定を削除 |
 | POST | `/mcp` | **MCP Streamable HTTP**（JSON-RPC 2.0、`initialize` / `tools/list` / `tools/call` / `resources/list` / `resources/read` / `ping`） |
+
+> `/api/ai/*` は同一オリジン専用（cross-origin は 403、CORS ヘッダは付与しない、`Cache-Control: no-store`）。API キーは**フロントエンドに返さない**（`key_hint` は先頭 3 文字 + 末尾 4 文字のマスクのみ）。
 
 ### コマンド一覧（`list_commands` で取得可能）
 
@@ -67,6 +74,28 @@ claude mcp add --transport http solidcraft-web https://<host>/mcp
 
 ブラウザの **「⚡ Connect AI (MCP)」** ボタンでエンドポイント・設定・接続チェックを表示できます。
 
+### 🔑 ChatGPT (OpenAI) API キーの入力方法（テックタッチ）
+
+トップバーの **「🔑 ChatGPT キー」** を押すと、ガイド付きモーダルが開きます。
+
+1. **キーを取得** — [platform.openai.com/api-keys](https://platform.openai.com/api-keys) → *Create new secret key* → `sk-…` をコピー（API 利用には OpenAI Platform の Billing 設定が必要）
+2. **キーを入力 → 接続テスト → 保存して有効化** — モーダル内で貼り付けて「🔌 接続テスト」（サーバーから OpenAI へ ping）→「💾 保存して有効化」。失敗時は保存されず、HTTP ステータスに応じたヒントを表示
+3. **（上級 / 本番）Worker の secret — 推奨** — 画面保存より secret が優先されます
+   ```bash
+   # Cloudflare Pages（自分のアカウント）
+   npx wrangler pages secret put OPENAI_API_KEY --project-name solidcraft-web
+   # Genspark Hosted Deploy
+   gsk hosted secret_put --name OPENAI_API_KEY --value "$OPENAI_API_KEY"
+   # ローカル開発: .dev.vars（gitignore 済み）
+   # OPENAI_API_KEY=sk-...
+   # OPENAI_BASE_URL=https://api.openai.com/v1
+   ```
+4. **ChatGPT のカスタム MCP コネクタ** — 設定 → コネクタ（Connectors / Apps）→ カスタム MCP サーバーを追加（URL = `https://<host>/mcp`、認証なし）。※ **API キーは OpenAI API 用で、MCP コネクタ登録には不要**
+
+初回訪問時は「🔑 ChatGPT キー」ボタンにコールアウト（吹き出し）が自動表示され、「ガイド開始 →」で **6 ステップのスポットライトツアー**（入口 → キー入力欄 → 接続テスト → secret → MCP コネクタ → 完了）が始まります。ツアーはモーダル下部の「🪄 ガイドツアーを開始」からいつでも再実行できます。
+
+**キーの保管について**: 画面から保存したキーは D1 の `settings` テーブル（`openai_api_key`）に保存され、/api/ai/status にはマスク表示（例 `sk-…abcd`）しか返しません。`OPENAI_API_KEY` 環境変数 / secret が設定されている場合はそちらが優先され、画面からの上書きはされません。
+
 ## Data Architecture
 
 - **Data Models** (`src/engine/types.ts`):
@@ -75,7 +104,7 @@ claude mcp add --transport http solidcraft-web https://<host>/mcp
 - **Storage Services**: Cloudflare **D1**（`DB` binding、ローカルは `--local` SQLite）
   - `designs(id, name, doc JSON, revision, created_at, updated_at)`
   - `revisions(design_id, revision, doc, summary, source, created_at)` — undo 用（150 世代）
-  - `settings(key, value)` — `active_design_id`
+  - `settings(key, value)` — `active_design_id` / `openai_api_key` / `openai_base_url` / `openai_model` / `openai_last_test`（`settings` はキー単位の読み書きのみで、削除は `DELETE /api/ai/key`）
   - マイグレーション: `migrations/0001_init.sql`
 - **Data Flow**: ブラウザ → REST `/api/designs/:id/commands` → 共有コマンド層 `src/engine/commands.ts` → D1 保存（revision+1）→ ブラウザは 2 秒ポーリングで差分検知。
   MCP クライアント → `/mcp` → `src/server/mcp.ts` → 同じコマンド層・同じ D1 → ブラウザに反映。
@@ -90,13 +119,14 @@ claude mcp add --transport http solidcraft-web https://<host>/mcp
 5. AI へのプロンプト例:
    > Use solidcraft-web: inspect the design, then build an 80×50×6 plate named Plate with a Ø22 boss at the centre and four Ø9 corner holes; parameterise width/depth/thickness/inset/hole_d.
 6. 変更は自動保存され、ブラウザ右下の `Connected · rev N` が更新されます。**↶ Undo** で戻し、**⭳ STL** でダウンロード。
+7. **「🔑 ChatGPT キー」** を押すと、ChatGPT (OpenAI) API キーの入力ガイド（4 ステップのカード + 6 ステップのスポットライトツアー）が開きます。キーはサーバー側にのみ保存され、接続テストで有効性を確認してから保存されます。
 
 ## Deployment
 
 - **Platform**: Cloudflare Pages（`wrangler.jsonc` / `dist/_worker.js` + `dist/index.html`）
 - **Status**: ❌ 未デプロイ（ローカルプレビュー ✅ 動作確認済み）
 - **Tech Stack**: Hono 4 + Vite 6（`@hono/vite-build/cloudflare-pages`）+ esbuild（クライアント）+ TypeScript 5 + three.js 0.188 + three-bvh-csg + Cloudflare D1 + Zod
-- **Last Updated**: 2026-12-25
+- **Last Updated**: 2026-12-26
 
 ### ビルド / ローカル実行
 
@@ -106,6 +136,7 @@ npm run build                                   # client (esbuild) + server (vit
 npx wrangler d1 migrations apply solidcraft-web-production --local
 pm2 start ecosystem.config.cjs                  # wrangler pages dev dist --port 3000
 node scripts/e2e-mcp.mjs                        # MCP SDK クライアントで E2E 検証
+node scripts/ui-guide-test.mjs                  # ChatGPT キーガイドの DOM テスト（jsdom、50 項目）
 ```
 
 ### 未実装 / 次のステップ
@@ -114,3 +145,4 @@ node scripts/e2e-mcp.mjs                        # MCP SDK クライアントで 
 - スケッチ（2D 拘束）・フィレット/シェル・アセンブリ・STEP/3MF 入出力
 - ブラウザ内リアルタイム同期（現状は 2 秒ポーリング）
 - 認証（現状は設計が共有ストアに保存されるパブリック構成）
+- ChatGPT API キーを使ったアプリ内 AI チャット（現状はキー設定・接続テスト・ガイドまで。キーは D1 または secret に保存され、MCP コネクタ経由の操作は利用可能）

@@ -13,6 +13,12 @@ import { evaluateDocument, type EvalResult } from '../engine/geometry'
 
 export interface Env {
   DB: D1Database
+  /** Optional Worker secret / .dev.vars value for the ChatGPT (OpenAI) connection. */
+  OPENAI_API_KEY?: string
+  /** Optional OpenAI-compatible base URL (default https://api.openai.com/v1). */
+  OPENAI_BASE_URL?: string
+  /** Optional default model id used by the connection test. */
+  OPENAI_MODEL?: string
 }
 
 export interface DesignMeta {
