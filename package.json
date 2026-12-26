@@ -15,7 +15,8 @@
     "db:migrate:prod": "wrangler d1 migrations apply solidcraft-web-production --remote",
     "typecheck": "tsc --noEmit",
     "test:e2e": "node scripts/e2e-mcp.mjs",
-    "test:ui": "node scripts/ui-guide-test.mjs"
+    "test:ui": "node scripts/ui-guide-test.mjs",
+    "test:chat": "node scripts/ui-chat-test.mjs"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.2.0",

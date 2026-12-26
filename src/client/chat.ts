@@ -379,9 +379,10 @@ function ensurePanel() {
     el.id = 'chat-panel'
     el.className = 'chat-panel hidden'
     el.setAttribute('aria-label', 'AI チャット')
-    el.innerHTML = panelHtml()
     document.body.appendChild(el)
   }
+  // index.html ships an empty <aside id="chat-panel"> — always fill it (idempotent).
+  if (!el.querySelector('.chat-head')) el.innerHTML = panelHtml()
   wirePanel()
   messages = loadMessages()
   renderMessages()
