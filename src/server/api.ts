@@ -5,6 +5,7 @@ import type { Hono } from 'hono'
 import { CommandError, runCommand } from '../engine/commands'
 import { evaluateDocument, disposeResult } from '../engine/geometry'
 import { registerAiApi } from './ai'
+import { registerChatApi } from './chat'
 import {
   ConflictError,
   createDesign,
@@ -39,6 +40,8 @@ export function registerApi(app: Hono<AppEnv>): void {
 
   // ChatGPT (OpenAI) API key settings + connection test → /api/ai/*
   registerAiApi(app)
+  // In-app AI chat (ChatGPT) that drives the CAD model via the MCP tools → /api/ai/chat
+  registerChatApi(app)
 
   app.get('/designs', async (c) => {
     const designs = await listDesigns(c.env.DB)

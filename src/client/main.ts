@@ -10,6 +10,7 @@ import { evaluateDocument, disposeResult, type EvalResult } from '../engine/geom
 import type { DesignDoc } from '../engine/types'
 import { $, esc, toast, showModal, closeModal } from './ui'
 import { initGuide, maybeShowGuideCallout, openAiKeyModal, startTour } from './guide'
+import { initChat, openChat } from './chat'
 
 interface ClientDesign {
   id: string
@@ -190,6 +191,17 @@ async function loadActive() {
   await refreshDesigns()
   if (design.revision < 0) (document.querySelector('#design-select') as HTMLSelectElement).value = design.id
   frameAll()
+}
+
+/** Reload the active design in place (used after the AI chat edited it). No camera jump. */
+async function reloadActive() {
+  try {
+    const r = await api('/designs/active')
+    setDoc(r.doc, r.design)
+    await refreshDesigns()
+  } catch {
+    /* the 2s poll will pick it up anyway */
+  }
 }
 
 async function poll() {
@@ -497,8 +509,14 @@ $('#btn-undo').addEventListener('click', async () => {
 $('#btn-mcp').addEventListener('click', showMcpModal)
 $('#btn-ai').addEventListener('click', openAiKeyModal)
 
+// In-app AI chat: the ChatGPT tool loop runs server-side (/api/ai/chat) and edits the active design
+initChat({
+  onDesignChanged: reloadActive,
+  openKeyGuide: openAiKeyModal,
+})
+
 // ChatGPT (OpenAI) API key onboarding: status badge + one-time callout + spotlight tour
-initGuide({ showMcpModal })
+initGuide({ showMcpModal, openChat })
 setTimeout(maybeShowGuideCallout, 1800)
 
 $('#btn-new-design').addEventListener('click', async () => {

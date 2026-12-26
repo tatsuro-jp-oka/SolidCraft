@@ -22,6 +22,7 @@
         <div class="spacer"></div>
         <button id="btn-undo" class="btn ghost" title="最後の変更を元に戻す">↶ Undo</button>
         <a id="btn-export" class="btn ghost" href="#" download title="STL をダウンロード">⭳ STL</a>
+        <button id="btn-chat" class="btn primary" title="AI とチャットしてモデリング（ChatGPT）" aria-expanded="false" aria-controls="chat-panel">💬 AI チャット</button>
         <button id="btn-ai" class="btn ghost" title="ChatGPT (OpenAI) API キーの設定ガイド">🔑 ChatGPT キー</button>
         <button id="btn-mcp" class="btn primary" title="AI エージェントを MCP で接続">⚡ Connect AI (MCP)</button>
       </header>
@@ -77,6 +78,7 @@
       </main>
     </div>
 
+    <aside id="chat-panel" class="chat-panel hidden" aria-label="AI チャット"></aside>
     <div id="modal-root" class="hidden" role="dialog" aria-modal="true"></div>
     <div id="toasts" aria-live="assertive"></div>
     <script type="module" src="/static/app.js"></script>

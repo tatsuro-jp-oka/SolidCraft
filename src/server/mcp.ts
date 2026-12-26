@@ -91,7 +91,7 @@ Geometry commands: solid.box, solid.cylinder, solid.cone, solid.sphere, solid.to
 
 Every execute/set_parameter persists immediately and the browser app updates within a couple of seconds - the user watches you model. The default target is the active design; open_design switches it, new_design creates and activates one.`
 
-const TOOLS = [
+export const TOOLS = [
   {
     name: 'inspect_design',
     description:
@@ -506,7 +506,7 @@ const handlers: Record<string, ToolHandler> = {
   },
 }
 
-async function callTool(name: string, args: unknown, db: D1Database) {
+export async function callTool(name: string, args: unknown, db: D1Database) {
   const handler = handlers[name]
   if (!handler) return toolErr(`Unknown tool "${name}". Available tools: ${MCP_TOOL_NAMES.join(', ')}`)
   const a = args && typeof args === 'object' && !Array.isArray(args) ? (args as Record<string, any>) : {}

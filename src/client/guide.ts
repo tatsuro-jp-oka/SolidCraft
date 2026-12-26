@@ -36,6 +36,8 @@ interface AiStatus {
 
 export interface GuideDeps {
   showMcpModal: () => void
+  /** Open the in-app AI chat drawer (after the key is saved). */
+  openChat?: () => void
 }
 
 let deps: GuideDeps = { showMcpModal: () => {} }
@@ -244,6 +246,7 @@ function aiModalHtml(): string {
       </ol>
       <div class="modal-actions ai-footer">
         <button class="btn ghost small" id="ai-rerun-tour" type="button">🪄 ガイドツアーを開始</button>
+        <button class="btn primary small" id="ai-open-chat" type="button">💬 AI チャットを開く</button>
         <button class="btn small" id="ai-refresh" type="button">↻ 状態を再確認</button>
         <button class="btn small danger" id="ai-clear" type="button">🗑 保存したキーを削除</button>
         <button class="btn primary" data-close type="button">閉じる</button>
@@ -389,6 +392,12 @@ function wireAiModal(modal: HTMLElement) {
   modal.querySelector('#ai-rerun-tour')!.addEventListener('click', () => {
     startTour()
   })
+
+  modal.querySelector('#ai-open-chat')!.addEventListener('click', () => {
+    if (tourActive()) finishTour(false)
+    closeModal()
+    if (deps.openChat) deps.openChat()
+  })
 }
 
 export function openAiKeyModal() {
@@ -452,14 +461,29 @@ const TOUR_STEPS: TourStep[] = [
     body: 'ChatGPT の<b>カスタム MCP コネクタ</b>にこのアプリの <code>/mcp</code> を登録すると、ChatGPT が同じタイムラインを直接編集できます（コネクタ登録に API キーは不要）。',
   },
   {
+    target: () => document.getElementById('btn-chat'),
+    placement: 'bottom',
+    title: '⑥ AI チャットでモデリング開始',
+    body: 'トップバーの <b>「💬 AI チャット」</b> を押すと、右下にチャット画面が開きます。「80×50×6 のプレートを作って」のように話すだけで、AI が設計のタイムラインを直接編集します。',
+    before: () => {
+      // the modal covers the top bar — close it so the button is visible
+      reopenGuideAfterTour = true
+      document.body.classList.remove('tour-active')
+      closeModal()
+      document.body.classList.add('tour-active')
+    },
+  },
+  {
     title: '準備完了 🎉',
-    body: 'キーを入力して「接続テスト」→「保存して有効化」を実行すれば完了です。<br>このガイドは <b>「🔑 ChatGPT キー」</b> ボタンからいつでも再表示できます。',
+    body: 'キーを入力して「接続テスト」→「保存して有効化」を実行すれば完了です。<br>あとは <b>「💬 AI チャット」</b> で話しかけるだけ。このガイドは <b>「🔑 ChatGPT キー」</b> ボタンからいつでも再表示できます。',
   },
 ]
 
 let tourOverlay: HTMLElement | null = null
 let tourIndex = 0
 let tourSteps: TourStep[] = []
+/** true while the chat step has closed the guide modal to reveal the top bar */
+let reopenGuideAfterTour = false
 
 function tourActive(): boolean {
   return document.body.classList.contains('tour-active')
@@ -562,6 +586,11 @@ function finishTour(closeAiModal: boolean) {
   document.body.classList.remove('tour-active')
   setGuidePref('tour')
   if (closeAiModal) closeModal()
+  // Completed (not skipped) after the chat step closed the modal → bring the guide back
+  // so the user can still enter the key.
+  const reopen = !closeAiModal && reopenGuideAfterTour
+  reopenGuideAfterTour = false
+  if (reopen) openAiKeyModal()
 }
 
 export function startTour() {

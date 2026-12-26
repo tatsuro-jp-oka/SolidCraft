@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url'
 
 const html = `<!DOCTYPE html><html lang="ja"><body>
   <header id="topbar">
+    <button id="btn-chat" class="btn primary">💬 AI チャット</button>
     <button id="btn-ai" class="btn ghost">🔑 ChatGPT キー</button>
     <button id="btn-mcp" class="btn primary">⚡ Connect AI (MCP)</button>
   </header>
@@ -127,7 +128,7 @@ ok($('#tour-root') && !$('#tour-root').classList.contains('hidden'), 'tour overl
 await sleep(40)
 
 /* ---------------- 3. tour step 1 ---------------- */
-ok($('.tour-count').textContent === 'STEP 1 / 6', 'tour shows STEP 1 / 6')
+ok($('.tour-count').textContent === 'STEP 1 / 7', 'tour shows STEP 1 / 7')
 ok($('.tour-spot').style.display === 'block', 'step 1 spotlight targets a visible element (btn-ai)')
 ok(($('.tour-spot').style.left || '') !== '' && $('.tour-tip').style.left !== '-9999px', 'spotlight + tooltip are positioned')
 ok($('.tour-tip h3').textContent.includes('入口'), 'step 1 title points at the top-bar entry')
@@ -135,7 +136,7 @@ ok($('.tour-tip h3').textContent.includes('入口'), 'step 1 title points at the
 /* ---------------- 4. step 2 opens the guide modal ---------------- */
 $('[data-tour="next"]').click()
 await sleep(40)
-ok($('.tour-count').textContent === 'STEP 2 / 6', 'next → STEP 2 / 6')
+ok($('.tour-count').textContent === 'STEP 2 / 7', 'next → STEP 2 / 7')
 ok(!!$('.ai-guide'), 'step 2 opens the AI key guide modal')
 ok(!!$('#ai-key-input') && $('#ai-key-input').type === 'password', 'API key input exists and is a password field')
 ok($$('.ai-step').length === 4, 'guide has 4 numbered steps (get / input / secret / mcp)')
@@ -178,23 +179,28 @@ ok(!document.body.textContent.includes('sk-test-valid-key-1234567890'), 'full ke
 /* ---------------- 8. tour steps 3..6 ---------------- */
 $('[data-tour="next"]').click()
 await sleep(30)
-ok($('.tour-count').textContent === 'STEP 3 / 6', 'next → STEP 3 / 6 (connection test / save)')
+ok($('.tour-count').textContent === 'STEP 3 / 7', 'next → STEP 3 / 7 (connection test / save)')
 ok($('.tour-tip h3').textContent.includes('接続テスト'), 'step 3 highlights the connection test')
 $('[data-tour="next"]').click()
 await sleep(30)
-ok($('.tour-count').textContent === 'STEP 4 / 6', 'next → STEP 4 / 6 (worker secret)')
+ok($('.tour-count').textContent === 'STEP 4 / 7', 'next → STEP 4 / 7 (worker secret)')
 $('[data-tour="next"]').click()
 await sleep(30)
-ok($('.tour-count').textContent === 'STEP 5 / 6', 'next → STEP 5 / 6 (ChatGPT MCP connector)')
+ok($('.tour-count').textContent === 'STEP 5 / 7', 'next → STEP 5 / 7 (ChatGPT MCP connector)')
 $('[data-tour="next"]').click()
 await sleep(30)
-ok($('.tour-count').textContent === 'STEP 6 / 6', 'next → STEP 6 / 6 (done)')
+ok($('.tour-count').textContent === 'STEP 6 / 7', 'next → STEP 6 / 7 (AI chat)')
+ok($('.tour-tip h3').textContent.includes('AI チャット'), 'step 6 introduces the in-app AI chat')
+ok($('#modal-root').classList.contains('hidden'), 'step 6 closes the guide modal so the top bar is visible')
+$('[data-tour="next"]').click()
+await sleep(30)
+ok($('.tour-count').textContent === 'STEP 7 / 7', 'next → STEP 7 / 7 (done)')
 ok($('.tour-tip h3').textContent.includes('準備完了'), 'final step is the completion card')
 $('[data-tour="next"]').click()
 await sleep(20)
 ok(!document.body.classList.contains('tour-active'), '完了 ends the tour')
 ok($('#tour-root').classList.contains('hidden'), 'tour overlay hidden after completion')
-ok(!!$('.ai-guide'), 'guide modal stays open after the tour (user can continue from the key form)')
+ok(!!$('.ai-guide'), 'guide modal is reopened after the tour (user can continue from the key form)')
 
 /* ---------------- 9. modal still usable after the tour ---------------- */
 $('#ai-key-input').value = 'sk-another-key-9999999999'
@@ -221,7 +227,7 @@ ok($('#ai-status-bar').textContent.includes('未設定'), 'status returns to 未
 /* ---------------- 12. tour can be restarted from the modal footer ---------------- */
 $('#ai-rerun-tour').click()
 await sleep(40)
-ok(document.body.classList.contains('tour-active') && $('.tour-count').textContent === 'STEP 1 / 6', '“ガイドツアーを開始” restarts the tour from step 1')
+ok(document.body.classList.contains('tour-active') && $('.tour-count').textContent === 'STEP 1 / 7', '“ガイドツアーを開始” restarts the tour from step 1')
 window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }))
 ok(!document.body.classList.contains('tour-active'), 'Escape closes the tour')
 

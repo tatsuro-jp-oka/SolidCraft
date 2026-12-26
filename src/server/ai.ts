@@ -18,7 +18,7 @@ type DB = Env['DB']
 
 export const DEFAULT_OPENAI_BASE_URL = 'https://api.openai.com/v1'
 /** Tried in order when the provider has no /models list and no model is configured. */
-const FALLBACK_MODELS = ['gpt-6.1-sol', 'gpt-6-luna', 'gpt-5-mini', 'gpt-4.1-mini', 'gpt-4o-mini']
+export const FALLBACK_MODELS = ['gpt-6.1-sol', 'gpt-6-luna', 'gpt-5-mini', 'gpt-4.1-mini', 'gpt-4o-mini']
 const MAX_CANDIDATES = 5
 
 const S_KEY = 'openai_api_key'
@@ -46,7 +46,7 @@ async function putSetting(db: DB, key: string, value: string | null): Promise<vo
   }
 }
 
-function normalizeBaseUrl(raw: string): string | null {
+export function normalizeBaseUrl(raw: string): string | null {
   if (!raw) return null
   try {
     const u = new URL(raw)
@@ -188,7 +188,7 @@ async function chatProbe(baseUrl: string, key: string, model: string): Promise<C
 }
 
 /** Pick the most plausible chat model from a /models listing. */
-function pickModel(ids: string[], preferred?: string | null): string | undefined {
+export function pickModel(ids: string[], preferred?: string | null): string | undefined {
   if (preferred && ids.includes(preferred)) return preferred
   const noise = /(embed|tts|whisper|audio|image|realtime|transcri|moderation|dall|sora|search|instruct|computer-use|codex|guard|deep-research)/i
   const pool = ids.filter((id) => !noise.test(id))
